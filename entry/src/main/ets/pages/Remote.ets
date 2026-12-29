@@ -706,7 +706,7 @@ struct Remote {
       const ctx = getContext(this) as common.UIAbilityContext;
       const base: string = ctx.cacheDir + '/zr_upload';
       try {
-        fileIo.mkdirSync(base, true);
+        await fileIo.mkdir(base, true);
       } catch (e) {
       }
       let name: string = '';
@@ -742,16 +742,16 @@ struct Remote {
       // 每次上传单独一个目录，文件名保持原样（网页可能按文件名判断类型）
       const dir: string = base + '/' + Date.now();
       try {
-        fileIo.mkdirSync(dir, true);
+        await fileIo.mkdir(dir, true);
       } catch (e) {
       }
       const dst: string = dir + '/' + finalName;
       // 选择器返回的是 docs URI，copyFile 直接传 URI 会 13900002；先 open 再用 fd 复制
-      const src = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+      const src: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
       try {
         await fileIo.copyFile(src.fd, dst);
       } finally {
-        fileIo.closeSync(src);
+        await fileIo.close(src);
       }
       hilog.info(0x0000, 'ZcodeRemote', 'fileSelect copied=%{public}s', dst);
       return dst;
